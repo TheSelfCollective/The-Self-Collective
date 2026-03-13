@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Self Collective | Psychotherapy with Katie Merritt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Nunito:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────
+   PEACH TERRACOTTA PALETTE
+   Warm, peachy, earthy — therapeutic & trending
+───────────────────────────────────────────── */
+:root {
+  --canvas:      #FBF5F0;   /* warm parchment background */
+  --canvas2:     #F7EDE5;   /* slightly deeper section bg */
+  --canvas3:     #F2E3D8;   /* deepest bg, section divider */
+  --peach:       #F0C4A8;   /* soft peach fill */
+  --terra:       #D4785A;   /* terracotta — main accent */
+  --terra-deep:  #B85E42;   /* deeper terracotta hover */
+  --terra-light: #E8A080;   /* lighter terracotta */
+  --ochre:       #C8956A;   /* warm ochre mid-tone */
+  --bark:        #7A4A35;   /* warm brown text */
+  --ink:         #3C2218;   /* near-black warm */
+  --fog:         #E4CFC3;   /* borders */
+  --mist:        #C4A898;   /* muted text */
+  --white:       #FEFCFA;   /* warm white surfaces */
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+/* ── EDIT MODE ── */
+.edit-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  background: var(--ink); color: white;
+  padding: 0.6rem 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.72rem; letter-spacing: 0.06em;
+}
+.edit-bar-left { display: flex; align-items: center; gap: 1rem; }
+.edit-indicator { display: flex; align-items: center; gap: 0.5rem; }
+.edit-dot { width: 7px; height: 7px; border-radius: 50%; background: #D4785A; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+.edit-hint { color: rgba(255,255,255,0.55); }
+.edit-save-btn {
+  background: var(--terra); color: white; border: none;
+  padding: 0.4rem 1.2rem; border-radius: 100px;
+  font-size: 0.68rem; letter-spacing: 0.08em; cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  transition: background 0.2s;
+}
+.edit-save-btn:hover { background: var(--terra-deep); }
+
+/* editable elements */
+[contenteditable="true"] {
+  outline: none;
+  border-radius: 4px;
+  transition: background 0.2s, box-shadow 0.2s;
+  cursor: text;
+}
+[contenteditable="true"]:hover {
+  background: rgba(212,120,90,0.06);
+  box-shadow: 0 0 0 2px rgba(212,120,90,0.15);
+}
+[contenteditable="true"]:focus {
+  background: rgba(212,120,90,0.08);
+  box-shadow: 0 0 0 2px rgba(212,120,90,0.35);
+}
+
+/* image placeholders */
+.img-slot {
+  background: var(--canvas3);
+  border: 2px dashed var(--fog);
+  border-radius: 12px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0.6rem; color: var(--mist);
+  text-align: center; padding: 1.5rem;
+  position: relative; overflow: hidden;
+}
+.img-slot svg { width: 2rem; height: 2rem; stroke: var(--mist); fill: none; stroke-width: 1.5; opacity: 0.6; }
+.img-slot-label { font-size: 0.72rem; letter-spacing: 0.08em; color: var(--bark); font-weight: 400; }
+.img-slot-sub { font-size: 0.65rem; color: var(--mist); line-height: 1.5; max-width: 180px; }
+.img-upload-btn {
+  margin-top: 0.5rem; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase;
+  background: white; border: 1px solid var(--fog); color: var(--bark);
+  padding: 0.35rem 0.9rem; border-radius: 100px; cursor: pointer;
+  transition: border-color 0.2s;
+}
+.img-upload-btn:hover { border-color: var(--terra); color: var(--terra); }
+.img-slot input[type="file"] { display: none; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 2.4rem; left: 0; right: 0; z-index: 100;
+  padding: 1rem 3.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: background 0.4s, box-shadow 0.4s;
+}
+nav.scrolled {
+  background: rgba(251,245,240,0.97);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 var(--fog);
+}
+.nav-logo {
+  font-family: 'Lora', serif; font-size: 1.1rem; font-weight: 400;
+  color: var(--ink); text-decoration: none;
+}
+.nav-logo em { font-style: italic; color: var(--terra); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--bark); text-decoration: none; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav-book {
+  font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--terra); color: white; padding: 0.58rem 1.4rem;
+  border-radius: 100px; text-decoration: none; transition: background 0.2s;
+}
+.nav-book:hover { background: var(--terra-deep); }
+
+/* ── BTN ── */
+.btn {
+  display: inline-block; text-decoration: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+  font-weight: 400; padding: 0.82rem 2rem; border-radius: 100px;
+  cursor: pointer; border: none; transition: all 0.25s;
+}
+.btn-fill { background: var(--terra); color: white; }
+.btn-fill:hover { background: var(--terra-deep); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(180,90,66,0.28); }
+.btn-outline { border: 1.5px solid var(--terra); color: var(--terra); background: transparent; }
+.btn-outline:hover { background: var(--terra); color: white; transform: translateY(-2px); }
+.btn-pale { background: rgba(255,255,255,0.18); color: white; border: 1.5px solid rgba(255,255,255,0.35); }
+.btn-pale:hover { background: rgba(255,255,255,0.28); }
+.btn-white { background: var(--white); color: var(--terra-deep); }
+.btn-white:hover { background: var(--canvas); transform: translateY(-2px); }
+
+/* ── SHARED ── */
+.lbl { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--terra); margin-bottom: 0.8rem; }
+.h2 {
+  font-family: 'Lora', serif;
+  font-size: clamp(1.7rem, 2.8vw, 2.6rem); font-weight: 400;
+  line-height: 1.25; color: var(--ink); margin-bottom: 1rem;
+}
+.h2 em { font-style: italic; color: var(--terra); }
+.body-text { font-size: 0.92rem; line-height: 1.9; color: var(--bark); max-width: 540px; }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s, transform 0.7s; }
+.reveal.on { opacity: 1; transform: none; }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh; padding-top: 6.5rem;
+  background: var(--canvas);
+  display: grid; grid-template-columns: 1fr 1fr;
+  align-items: center; gap: 0;
+  position: relative; overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute; top: -20%; right: -10%;
+  width: 60%; height: 140%;
+  background: radial-gradient(ellipse, var(--peach) 0%, transparent 70%);
+  opacity: 0.4; pointer-events: none;
+}
+.hero-left { padding: 4rem 4rem 4rem 6rem; position: relative; z-index: 1; }
+.hero-eyebrow { font-size: 0.67rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--terra); margin-bottom: 1.6rem; display: flex; align-items: center; gap: 0.8rem; }
+.hero-eyebrow::before { content: ''; width: 1.8rem; height: 1px; background: var(--terra); }
+.hero-h1 {
+  font-family: 'Lora', serif;
+  font-size: clamp(2.4rem, 3.8vw, 4rem); font-weight: 400;
+  line-height: 1.18; color: var(--ink); margin-bottom: 1.3rem;
+}
+.hero-h1 em { display: block; font-style: italic; color: var(--terra); }
+.hero-sub { font-size: 1rem; line-height: 1.9; color: var(--bark); max-width: 400px; margin-bottom: 2.2rem; }
+.hero-actions { display: flex; gap: 0.9rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.hero-note { font-size: 0.76rem; color: var(--mist); display: flex; align-items: center; gap: 0.5rem; }
+.hero-note::before { content: '✓'; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--peach); color: var(--terra); font-size: 0.58rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+.hero-right { position: relative; z-index: 1; display: flex; justify-content: center; align-items: flex-end; padding: 3rem 5rem 3rem 2rem; }
+.hero-photo-frame {
+  width: 360px; height: 490px;
+  border-radius: 50% 50% 48% 52% / 42% 42% 58% 58%;
+  overflow: hidden;
+  border: 6px solid var(--white);
+  box-shadow: 0 20px 55px rgba(122,74,53,0.18);
+  flex-shrink: 0;
+}
+.hero-photo-frame .img-slot { border-radius: 0; border: none; height: 100%; }
+.hero-badge {
+  position: absolute; bottom: 5rem; left: 0;
+  background: var(--white); border-radius: 14px;
+  padding: 1.1rem 1.5rem;
+  box-shadow: 0 8px 28px rgba(122,74,53,0.14);
+}
+.badge-name { font-family: 'Lora', serif; font-size: 0.95rem; color: var(--ink); margin-bottom: 0.2rem; }
+.badge-title { font-size: 0.68rem; color: var(--bark); line-height: 1.5; }
+.badge-pills { display: flex; gap: 0.4rem; margin-top: 0.65rem; }
+.pill { font-size: 0.57rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.26rem 0.65rem; border-radius: 100px; }
+.pill-a { background: rgba(212,120,90,0.12); color: var(--terra); }
+.pill-b { background: rgba(122,74,53,0.1); color: var(--bark); }
+
+/* ── TRUST ── */
+.trust {
+  background: var(--white); border-top: 1px solid var(--fog); border-bottom: 1px solid var(--fog);
+  padding: 1.1rem 4rem; display: flex; justify-content: center; align-items: center; gap: 3rem; flex-wrap: wrap;
+}
+.trust-item { display: flex; align-items: center; gap: 0.55rem; font-size: 0.7rem; color: var(--bark); }
+.tdot { width: 5px; height: 5px; border-radius: 50%; background: var(--terra-light); flex-shrink: 0; }
+
+
+
+/* ── ABOUT ── */
+.about { padding: 6rem 5.5rem; background: var(--canvas2); }
+.about-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 4.5rem; align-items: center; max-width: 1080px; margin: 0 auto; }
+.about-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.about-main { grid-column: 1 / 3; border-radius: 14px; overflow: hidden; aspect-ratio: 16/10; }
+.about-main .img-slot { border-radius: 0; border: none; height: 100%; min-height: 200px; }
+.about-sm { border-radius: 14px; overflow: hidden; aspect-ratio: 1; }
+.about-sm .img-slot { border-radius: 0; border: none; height: 100%; min-height: 150px; }
+.about-quote-box { background: var(--terra); border-radius: 14px; padding: 1.3rem; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 1; }
+.about-quote-box blockquote { font-family: 'Lora', serif; font-size: 0.85rem; font-style: italic; color: rgba(255,255,255,0.92); line-height: 1.65; margin-bottom: 0.45rem; }
+.about-quote-box cite { font-size: 0.57rem; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+.about-para { font-size: 0.91rem; line-height: 1.9; color: var(--bark); margin-bottom: 0.85rem; }
+.about-pull { border-left: 3px solid var(--peach); padding-left: 1.3rem; margin: 1.8rem 0; font-family: 'Lora', serif; font-size: 1.05rem; font-style: italic; color: var(--ink); line-height: 1.6; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.6rem; }
+.chip { font-size: 0.61rem; letter-spacing: 0.07em; text-transform: uppercase; border: 1px solid var(--fog); color: var(--bark); padding: 0.36rem 0.8rem; border-radius: 100px; background: var(--white); }
+
+/* ── HELPS ── */
+.helps { padding: 6rem 5.5rem; background: var(--white); }
+.helps-top { display: grid; grid-template-columns: 1fr 1.4fr; gap: 3.5rem; margin-bottom: 3rem; align-items: end; }
+.helps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--fog); border-radius: 14px; overflow: hidden; }
+.helps-item { background: var(--white); padding: 1.7rem 1.9rem; transition: background 0.25s; }
+.helps-item:hover { background: var(--canvas); }
+.h-icon { width: 2.3rem; height: 2.3rem; border-radius: 9px; background: rgba(212,120,90,0.12); display: flex; align-items: center; justify-content: center; margin-bottom: 0.9rem; }
+.h-icon svg { width: 1rem; height: 1rem; stroke: var(--terra); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.h-title { font-family: 'Lora', serif; font-size: 0.98rem; color: var(--ink); margin-bottom: 0.4rem; }
+.h-body { font-size: 0.78rem; line-height: 1.78; color: var(--bark); }
+
+/* ── GALLERY ── */
+.gallery { padding: 5rem 5.5rem; background: var(--canvas2); }
+.gallery-head { margin-bottom: 1.8rem; }
+.gallery-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: 255px 255px; gap: 0.8rem; }
+.g-item { border-radius: 13px; overflow: hidden; position: relative; }
+.g-item:first-child { grid-row: 1 / 3; }
+.g-item .img-slot { border-radius: 0; border: none; height: 100%; }
+.g-cap { position: absolute; bottom: 0; left: 0; right: 0; padding: 1rem 1.1rem; background: linear-gradient(to top, rgba(60,34,24,0.65) 0%, transparent 100%); color: white; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0; transition: opacity 0.3s; }
+.g-item:hover .g-cap { opacity: 1; }
+
+/* ── PROCESS ── */
+.process { padding: 6rem 5.5rem; background: var(--canvas3); }
+.process-head { text-align: center; margin-bottom: 3.2rem; }
+.process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.8rem; position: relative; max-width: 940px; margin: 0 auto; }
+.process-grid::before { content: ''; position: absolute; top: 2.1rem; left: 13%; right: 13%; height: 1px; background: var(--fog); }
+.p-step { text-align: center; }
+.p-num { width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 1.5px solid var(--terra); background: var(--white); display: flex; align-items: center; justify-content: center; font-family: 'Lora', serif; font-style: italic; font-size: 0.97rem; color: var(--terra); margin: 0 auto 1rem; }
+.p-title { font-family: 'Lora', serif; font-size: 0.95rem; color: var(--ink); margin-bottom: 0.45rem; }
+.p-body { font-size: 0.77rem; line-height: 1.75; color: var(--bark); }
+
+/* ── TESTIMONIALS ── */
+.testimonials { padding: 6rem 5.5rem; background: var(--white); }
+.testi-head { text-align: center; margin-bottom: 2.8rem; }
+.testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; }
+.testi { background: var(--canvas); border-radius: 18px; padding: 1.8rem 2rem; }
+.testi-mark { font-family: 'Lora', serif; font-size: 3rem; color: var(--peach); line-height: 1; margin-bottom: 0.3rem; }
+.testi-text { font-family: 'Lora', serif; font-size: 0.95rem; font-style: italic; line-height: 1.78; color: var(--ink); margin-bottom: 1rem; }
+.testi-from { font-size: 0.63rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--terra); }
+
+/* ── FEES ── */
+.fees { padding: 6rem 5.5rem; background: var(--canvas2); }
+.fees-head { text-align: center; margin-bottom: 3.2rem; }
+.fees-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; max-width: 940px; margin: 0 auto; }
+.fee-card { background: var(--white); border-radius: 18px; border: 1.5px solid var(--fog); padding: 2.2rem 1.9rem; transition: border-color 0.25s, box-shadow 0.25s; }
+.fee-card:hover { border-color: var(--peach); box-shadow: 0 8px 28px rgba(122,74,53,0.08); }
+.fee-card.star { background: var(--terra); border-color: var(--terra); }
+.fee-lbl { font-size: 0.59rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--terra); margin-bottom: 0.8rem; }
+.fee-card.star .fee-lbl { color: rgba(255,255,255,0.6); }
+.fee-name { font-family: 'Lora', serif; font-size: 1.15rem; color: var(--ink); margin-bottom: 0.35rem; }
+.fee-card.star .fee-name { color: white; }
+.fee-price { font-family: 'Lora', serif; font-size: 2.3rem; font-weight: 300; color: var(--terra); line-height: 1; margin-bottom: 0.15rem; }
+.fee-card.star .fee-price { color: rgba(255,255,255,0.95); }
+.fee-per { font-size: 0.72rem; color: var(--mist); margin-bottom: 1.4rem; }
+.fee-card.star .fee-per { color: rgba(255,255,255,0.5); }
+.fee-list { list-style: none; margin-bottom: 1.6rem; }
+.fee-list li { font-size: 0.78rem; color: var(--bark); padding: 0.45rem 0; border-bottom: 1px solid var(--fog); display: flex; gap: 0.55rem; align-items: flex-start; }
+.fee-list li::before { content: '✓'; color: var(--terra); font-size: 0.62rem; flex-shrink: 0; margin-top: 2px; }
+.fee-card.star .fee-list li { color: rgba(255,255,255,0.8); border-bottom-color: rgba(255,255,255,0.15); }
+.fee-card.star .fee-list li::before { color: rgba(255,255,255,0.55); }
+.fee-note { text-align: center; margin-top: 1.7rem; font-size: 0.81rem; color: var(--bark); line-height: 1.7; }
+.fee-note a { color: var(--terra); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── FAQ ── */
+.faq { padding: 6rem 5.5rem; background: var(--canvas3); }
+.faq-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 4.5rem; margin-top: 2.8rem; align-items: start; }
+.faq-item { border-bottom: 1px solid var(--fog); }
+.faq-q { font-family: 'Lora', serif; font-size: 0.96rem; color: var(--ink); padding: 1.2rem 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: color 0.25s; }
+.faq-q:hover { color: var(--terra); }
+.faq-tog { color: var(--terra); font-size: 1.2rem; transition: transform 0.25s; flex-shrink: 0; margin-left: 0.8rem; }
+.faq-a { font-size: 0.85rem; line-height: 1.88; color: var(--bark); padding-bottom: 1.2rem; display: none; }
+.faq-item.open .faq-a { display: block; }
+.faq-item.open .faq-tog { transform: rotate(45deg); }
+
+/* ── CTA BAND ── */
+.cta-band {
+  padding: 6rem 5.5rem; text-align: center;
+  background: var(--ink); position: relative; overflow: hidden;
+}
+.cta-band::before {
+  content: '';
+  position: absolute; top: -40%; left: 50%; transform: translateX(-50%);
+  width: 80%; height: 200%;
+  background: radial-gradient(ellipse, rgba(212,120,90,0.2) 0%, transparent 65%);
+}
+.cta-band::after {
+  content: '"';
+  position: absolute; bottom: -3rem; right: 3.5rem;
+  font-family: 'Lora', serif; font-size: 17rem; font-style: italic;
+  color: rgba(212,120,90,0.07); line-height: 1;
+}
+.cta-band h2 { font-family: 'Lora', serif; font-size: clamp(1.8rem, 2.8vw, 2.9rem); font-weight: 400; color: white; margin-bottom: 0.85rem; position: relative; }
+.cta-band h2 em { font-style: italic; color: var(--terra-light); }
+.cta-band p { font-size: 0.92rem; color: rgba(255,255,255,0.52); margin-bottom: 2.3rem; max-width: 420px; margin-left: auto; margin-right: auto; position: relative; line-height: 1.82; }
+.cta-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; position: relative; }
+
+/* ── CONTACT ── */
+.contact { padding: 6rem 5.5rem; background: var(--white); display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+.contact-card { background: var(--canvas); border-radius: 14px; padding: 1.7rem; margin-top: 1.8rem; }
+.c-row { padding: 0.72rem 0; border-bottom: 1px solid var(--fog); display: flex; gap: 1rem; align-items: flex-start; }
+.c-row:last-child { border: none; }
+.c-key { font-size: 0.59rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terra); min-width: 4rem; margin-top: 2px; }
+.c-val { font-size: 0.84rem; color: var(--bark); line-height: 1.6; }
+.f-group { margin-bottom: 1.05rem; }
+.f-label { display: block; font-size: 0.61rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bark); margin-bottom: 0.42rem; }
+.f-input { width: 100%; background: var(--canvas); border: 1.5px solid transparent; color: var(--ink); padding: 0.75rem 0.95rem; font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 300; outline: none; border-radius: 9px; transition: border-color 0.25s, background 0.25s; }
+.f-input::placeholder { color: var(--mist); }
+.f-input:focus { border-color: var(--terra); background: var(--white); }
+textarea.f-input { min-height: 100px; resize: vertical; }
+select.f-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23D4785A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.95rem center; }
+.f-submit { width: 100%; font-size: 0.72rem; letter-spacing: 0.1em; padding: 0.95rem; }
+.f-note { font-size: 0.69rem; color: var(--mist); text-align: center; margin-top: 0.7rem; line-height: 1.65; }
+
+/* ── ORGS ── */
+.orgs { background: var(--canvas); border-top: 1px solid var(--fog); padding: 2.8rem 5.5rem; text-align: center; }
+.orgs-lbl { font-size: 0.59rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mist); margin-bottom: 1.8rem; }
+.orgs-row { display: flex; justify-content: center; align-items: center; gap: 2.8rem; flex-wrap: wrap; }
+.org-img { height: 34px; width: auto; opacity: 0.38; filter: sepia(0.4) saturate(0.4); transition: opacity 0.25s; }
+.org-img:hover { opacity: 0.6; }
+
+/* ── FOOTER ── */
+footer { background: var(--ink); padding: 4.2rem 5.5rem 0; display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 3.2rem; }
+.f-brand { font-family: 'Lora', serif; font-size: 1.1rem; color: rgba(255,255,255,0.82); margin-bottom: 0.65rem; }
+.f-brand em { font-style: italic; color: var(--terra-light); }
+.f-tagline { font-size: 0.79rem; color: rgba(255,255,255,0.32); line-height: 1.75; max-width: 230px; }
+.f-col-title { font-size: 0.57rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--terra-light); margin-bottom: 1.05rem; }
+.f-links { list-style: none; }
+.f-links li { margin-bottom: 0.48rem; }
+.f-links a { font-size: 0.8rem; color: rgba(255,255,255,0.4); text-decoration: none; transition: color 0.25s; }
+.f-links a:hover { color: rgba(255,255,255,0.75); }
+.f-bottom { border-top: 1px solid rgba(255,255,255,0.07); margin-top: 2.8rem; padding: 1.3rem 5.5rem; display: flex; justify-content: space-between; align-items: center; }
+.f-legal { font-size: 0.65rem; color: rgba(255,255,255,0.2); }
+.f-accred { font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terra-light); opacity: 0.6; }
+
+/* ── PANELS ── */
+.p-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(60,34,24,0.55); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+.p-overlay.active { opacity: 1; pointer-events: all; }
+.p-panel { position: fixed; top: 0; right: -100%; width: min(740px, 100%); height: 100%; background: var(--canvas); z-index: 201; overflow-y: auto; padding: 5rem 3.2rem 4rem; transition: right 0.5s cubic-bezier(0.16,1,0.3,1); }
+.p-panel.open { right: 0; }
+.p-close { position: absolute; top: 1.5rem; right: 1.7rem; background: var(--white); border: 1px solid var(--fog); border-radius: 100px; padding: 0.42rem 0.95rem; font-size: 0.63rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bark); cursor: pointer; transition: background 0.2s; }
+.p-close:hover { background: var(--fog); }
+.p-eye { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--terra); margin-bottom: 1.2rem; }
+.p-title { font-family: 'Lora', serif; font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 400; line-height: 1.2; color: var(--ink); margin-bottom: 1.1rem; }
+.p-title em { font-style: italic; color: var(--terra); }
+.p-intro { font-size: 0.9rem; line-height: 1.9; color: var(--bark); padding-bottom: 2rem; border-bottom: 1px solid var(--fog); margin-bottom: 2rem; }
+.p-h { font-family: 'Lora', serif; font-size: 1.08rem; color: var(--ink); margin-bottom: 0.8rem; padding-bottom: 0.38rem; border-bottom: 1px solid var(--fog); }
+.p-body { font-size: 0.85rem; line-height: 1.88; color: var(--bark); margin-bottom: 0.75rem; }
+.p-list { list-style: none; margin: 0.65rem 0 1.3rem; }
+.p-list li { font-size: 0.83rem; color: var(--bark); padding: 0.5rem 0; border-bottom: 1px solid var(--fog); display: flex; gap: 0.6rem; align-items: flex-start; }
+.p-list li::before { content: '–'; color: var(--terra); flex-shrink: 0; }
+.p-quote { background: var(--ink); border-radius: 13px; padding: 1.7rem; margin: 1.7rem 0; }
+.p-quote-text { font-family: 'Lora', serif; font-size: 0.97rem; font-style: italic; color: rgba(255,255,255,0.88); line-height: 1.7; margin-bottom: 0.65rem; }
+.p-quote-from { font-size: 0.59rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--terra-light); }
+.p-cta { background: var(--canvas2); border: 1px solid var(--fog); border-radius: 13px; padding: 2.2rem; text-align: center; margin-top: 2.2rem; }
+.p-cta h3 { font-family: 'Lora', serif; font-size: 1.35rem; color: var(--ink); margin-bottom: 0.55rem; }
+.p-cta p { font-size: 0.83rem; color: var(--bark); margin-bottom: 1.3rem; line-height: 1.7; }
+.p-sec { margin-bottom: 2.1rem; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .edit-bar { flex-direction: column; gap: 0.5rem; padding: 0.7rem 1rem; }
+  nav { padding: 0.9rem 1.5rem; top: 4.5rem; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; padding-top: 9rem; }
+  .hero-right { display: none; }
+  .hero-left { padding: 2rem 1.5rem 3rem; }
+  .portals, .about, .helps, .gallery, .process, .testimonials, .fees, .faq, .cta-band, .contact, .orgs, footer { padding: 4rem 1.5rem; }
+  .portals-grid, .about-grid, .helps-top, .testi-grid, .fees-grid, .faq-layout, .contact { grid-template-columns: 1fr; }
+  .process-grid { grid-template-columns: 1fr 1fr; }
+  .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .g-item:first-child { grid-column: 1/3; grid-row: auto; height: 220px; }
+  .about-photos { grid-template-columns: 1fr; }
+  .about-main { grid-column: auto; }
+  footer { grid-template-columns: 1fr 1fr; }
+  .f-bottom { padding: 1.2rem 1.5rem; flex-direction: column; gap: 0.4rem; }
+  .trust { gap: 1.3rem; padding: 1rem 1.5rem; }
+  .p-panel { padding: 5rem 1.5rem 3rem; }
+  .cta-band::after { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- EDIT BAR -->
+<div class="edit-bar">
+  <div class="edit-bar-left">
+    <div class="edit-indicator">
+      <div class="edit-dot"></div>
+      <span>Edit mode — click any text to edit it</span>
+    </div>
+    <span class="edit-hint">| Changes are saved in your browser until you download</span>
+  </div>
+  <button class="edit-save-btn" onclick="downloadPage()">⬇ Download updated file</button>
+</div>
+
+<!-- NAV -->
+<nav id="mainnav">
+  <a href="#" class="nav-logo">The Self <em>Collective</em></a>
+  <ul class="nav-links">
+    <li><a href="#about">About Katie</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#fees">Fees</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-book">Free intro call</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow" contenteditable="true">Psychotherapy · Central London &amp; Online</div>
+    <h1 class="hero-h1">
+      <span contenteditable="true">A space to meet yourself</span>
+      <em contenteditable="true">with curiosity and care.</em>
+    </h1>
+    <p class="hero-sub" contenteditable="true">You may not have clear words for it yet — only a sense that something isn't quite right, and a longing for more ease, clarity, or authenticity in your life. Therapy can help.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn btn-fill" contenteditable="true">Book a free 15-min call</a>
+      <a href="#services" class="btn btn-outline" contenteditable="true">Explore services</a>
+    </div>
+    <div class="hero-note" contenteditable="true">Free introductory call · No commitment required</div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-photo-frame">
+      <div class="img-slot">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <div class="img-slot-label">Your portrait photo</div>
+        <div class="img-slot-sub">KM-523.jpg from The Self Room</div>
+        <label class="img-upload-btn">Upload photo <input type="file" accept="image/*" onchange="loadImg(this,'hero-photo-frame')"></label>
+      </div>
+    </div>
+    <div class="hero-badge">
+      <div class="badge-name" contenteditable="true">Katie Merritt</div>
+      <div class="badge-title" contenteditable="true">MA · PGDip · MBACP<br>Integrative Psychotherapist</div>
+      <div class="badge-pills">
+        <span class="pill pill-a" contenteditable="true">BACP Registered</span>
+        <span class="pill pill-b" contenteditable="true">Level 7 Qualified</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<div class="trust">
+  <div class="trust-item"><div class="tdot"></div><span contenteditable="true">Central London in-person</span></div>
+  <div class="trust-item"><div class="tdot"></div><span contenteditable="true">Online sessions UK-wide</span></div>
+  <div class="trust-item"><div class="tdot"></div><span contenteditable="true">MBACP registered</span></div>
+  <div class="trust-item"><div class="tdot"></div><span contenteditable="true">Free 15-min intro call</span></div>
+  <div class="trust-item"><div class="tdot"></div><span contenteditable="true">Low-cost slots available</span></div>
+</div>
+
+
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="about-photos reveal">
+      <div class="about-main">
+        <div class="img-slot" id="about-main-img">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <div class="img-slot-label">Your portrait</div>
+          <label class="img-upload-btn">Upload <input type="file" accept="image/*" onchange="loadImg(this,'about-main-img')"></label>
+        </div>
+      </div>
+      <div class="about-sm">
+        <div class="img-slot" id="about-sm-img">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <div class="img-slot-label">Room photo</div>
+          <label class="img-upload-btn">Upload <input type="file" accept="image/*" onchange="loadImg(this,'about-sm-img')"></label>
+        </div>
+      </div>
+      <div class="about-quote-box">
+        <blockquote contenteditable="true">"The privilege of a lifetime is to become who you truly are."</blockquote>
+        <cite contenteditable="true">— Carl Jung</cite>
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <div class="lbl" contenteditable="true">About Katie</div>
+      <h2 class="h2"><span contenteditable="true">A therapist shaped by the</span> <em contenteditable="true">art of listening.</em></h2>
+      <p class="about-para" contenteditable="true">I'm Katie Merritt (MA, PGDip, MBACP), a qualified integrative psychotherapist. My path into therapy began on the stage — theatre trained me to notice what often goes unseen: pauses, subtle shifts in the body, the breath between words.</p>
+      <p class="about-para" contenteditable="true">I hold a Postgraduate Diploma (Level 7) completed with Distinction on a GSRD-accredited programme, and I am a registered member of the BACP.</p>
+      <blockquote class="about-pull" contenteditable="true">Therapy with me is a form of collaborative storytelling — where your experiences can be fully heard, felt, and explored.</blockquote>
+      <p class="about-para" contenteditable="true">My practice is GSRD-informed, queer- and kink-affirming, grounded in the belief that meaningful change happens through relationship, attunement, and safety — never through rushing or fixing.</p>
+      <div class="chips">
+        <span class="chip" contenteditable="true">MA Psychotherapy</span>
+        <span class="chip" contenteditable="true">PGDip — Distinction</span>
+        <span class="chip" contenteditable="true">MBACP</span>
+        <span class="chip" contenteditable="true">GSRD Accredited</span>
+        <span class="chip" contenteditable="true">LGBTQIA+ Affirming</span>
+        <span class="chip" contenteditable="true">Kink-Affirming</span>
+        <span class="chip" contenteditable="true">Embodied Practice</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HELPS -->
+<section class="helps">
+  <div class="helps-top reveal">
+    <div>
+      <div class="lbl" contenteditable="true">What therapy helps with</div>
+      <h2 class="h2"><span contenteditable="true">You don't have to be in crisis</span> <em contenteditable="true">to begin.</em></h2>
+    </div>
+    <p class="body-text" contenteditable="true">Many people come because something feels off, stuck, or unfulfilled — not a dramatic breakdown, just a quiet sense that things could be different. That's reason enough.</p>
+  </div>
+  <div class="helps-grid">
+    <div class="helps-item reveal">
+      <div class="h-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="h-title" contenteditable="true">Anxiety &amp; Overwhelm</div>
+      <p class="h-body" contenteditable="true">Racing thoughts, constant worry, a sense of dread you can't shake. Therapy offers understanding and tools to ease anxiety's grip.</p>
+    </div>
+    <div class="helps-item reveal">
+      <div class="h-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 15s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div>
+      <div class="h-title" contenteditable="true">Depression &amp; Low Mood</div>
+      <p class="h-body" contenteditable="true">Persistent sadness, numbness, or going through the motions. Therapy helps you reconnect with what matters.</p>
+    </div>
+    <div class="helps-item reveal">
+      <div class="h-icon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+      <div class="h-title" contenteditable="true">Self-Esteem &amp; Identity</div>
+      <p class="h-body" contenteditable="true">Feeling like you're performing, shrinking, or unsure who you really are beneath the roles you play for others.</p>
+    </div>
+    <div class="helps-item reveal">
+      <div class="h-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div class="h-title" contenteditable="true">Relationships &amp; Attachment</div>
+      <p class="h-body" contenteditable="true">Patterns that repeat. Difficulty trusting. Therapy illuminates the roots and opens new possibilities.</p>
+    </div>
+    <div class="helps-item reveal">
+      <div class="h-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div class="h-title" contenteditable="true">Grief &amp; Loss</div>
+      <p class="h-body" contenteditable="true">Bereavement, the loss of a relationship, a role, or a version of yourself. A space to mourn what was and find what remains.</p>
+    </div>
+    <div class="helps-item reveal">
+      <div class="h-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div class="h-title" contenteditable="true">LGBTQIA+ &amp; GSRD</div>
+      <p class="h-body" contenteditable="true">Queer- and kink-affirming, GSRD-informed practice. Every part of your identity is welcome and held with care.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery">
+  <div class="gallery-head">
+    <div class="lbl" contenteditable="true">The space</div>
+    <h2 class="h2"><span contenteditable="true">A room designed to</span> <em contenteditable="true">feel like relief.</em></h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="g-item reveal">
+      <div class="img-slot" id="gal1" style="height:100%">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div class="img-slot-label">Room photo 1</div>
+        <label class="img-upload-btn">Upload <input type="file" accept="image/*" onchange="loadImg(this,'gal1')"></label>
+      </div>
+      <div class="g-cap" contenteditable="true">City Therapy Rooms · Central London</div>
+    </div>
+    <div class="g-item reveal">
+      <div class="img-slot" id="gal2" style="height:100%">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div class="img-slot-label">Room photo 2</div>
+        <label class="img-upload-btn">Upload <input type="file" accept="image/*" onchange="loadImg(this,'gal2')"></label>
+      </div>
+      <div class="g-cap" contenteditable="true">Calm &amp; private</div>
+    </div>
+    <div class="g-item reveal">
+      <div class="img-slot" id="gal3" style="height:100%">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div class="img-slot-label">Room photo 3</div>
+        <label class="img-upload-btn">Upload <input type="file" accept="image/*" onchange="loadImg(this,'gal3')"></label>
+      </div>
+      <div class="g-cap" contenteditable="true">Warm &amp; welcoming</div>
+    </div>
+    <div class="g-item reveal">
+      <div class="img-slot" id="gal4" style="height:100%">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div class="img-slot-label">Room photo 4</div>
+        <label class="img-upload-btn">Upload <input type="file" accept="image/*" onchange="loadImg(this,'gal4')"></label>
+      </div>
+      <div class="g-cap" contenteditable="true">A space to breathe</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+  <div class="process-head reveal">
+    <div class="lbl" contenteditable="true">How it works</div>
+    <h2 class="h2"><span contenteditable="true">Beginning is simpler</span> <em contenteditable="true">than you think.</em></h2>
+  </div>
+  <div class="process-grid">
+    <div class="p-step reveal"><div class="p-num">1</div><div class="p-title" contenteditable="true">Reach out</div><p class="p-body" contenteditable="true">Fill in the form or call. No need for the right words — just reaching out is enough.</p></div>
+    <div class="p-step reveal"><div class="p-num">2</div><div class="p-title" contenteditable="true">Free intro call</div><p class="p-body" contenteditable="true">A free 15-min call to meet Katie, ask questions, and feel whether the space is right.</p></div>
+    <div class="p-step reveal"><div class="p-num">3</div><div class="p-title" contenteditable="true">First session</div><p class="p-body" contenteditable="true">No preparation needed. Share what feels right, at your own pace, in your own words.</p></div>
+    <div class="p-step reveal"><div class="p-num">4</div><div class="p-title" contenteditable="true">Ongoing therapy</div><p class="p-body" contenteditable="true">Sessions shaped around you. No fixed timeline. Regular check-ins about what you need.</p></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testi-head reveal">
+    <div class="lbl" contenteditable="true">Words from others</div>
+    <h2 class="h2"><span contenteditable="true">What colleagues say about</span> <em contenteditable="true">working with Katie.</em></h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi reveal">
+      <div class="testi-mark">"</div>
+      <p class="testi-text" contenteditable="true">Katie is notably emotionally attuned and uses her body language and instincts effectively to reflect feelings. This ability to connect deeply fosters a strong therapeutic alliance.</p>
+      <div class="testi-from" contenteditable="true">Clinical Supervisor</div>
+    </div>
+    <div class="testi reveal">
+      <div class="testi-mark">"</div>
+      <p class="testi-text" contenteditable="true">Katie is a skilled therapist who will build trust and help you explore and connect with each part of your true self, so that you can live life more fully.</p>
+      <div class="testi-from" contenteditable="true">Sara Gracia Vazquez — Psychotherapist PGDip</div>
+    </div>
+    <div class="testi reveal">
+      <div class="testi-mark">"</div>
+      <p class="testi-text" contenteditable="true">When you start your journey, your shoulders drop, your breath deepens, and the parts of you that have been whispering for years finally have room to speak.</p>
+      <div class="testi-from" contenteditable="true">Katie Merritt — on beginning therapy</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEES -->
+<section class="fees" id="fees">
+  <div class="fees-head reveal">
+    <div class="lbl" contenteditable="true">Fees &amp; Availability</div>
+    <h2 class="h2"><span contenteditable="true">Transparent,</span> <em contenteditable="true">straightforward pricing.</em></h2>
+    <p class="body-text" style="margin:0 auto" contenteditable="true">Sessions are 50 minutes. A free 15-minute introductory call is available before you commit to anything.</p>
+  </div>
+  <div class="fees-grid">
+    <div class="fee-card reveal">
+      <div class="fee-lbl" contenteditable="true">Online</div>
+      <div class="fee-name" contenteditable="true">Online Sessions</div>
+      <div class="fee-price" contenteditable="true">£75</div>
+      <div class="fee-per" contenteditable="true">per 50-minute session</div>
+      <ul class="fee-list">
+        <li contenteditable="true">Mondays &amp; Fridays</li>
+        <li contenteditable="true">Secure private video platform</li>
+        <li contenteditable="true">Available across the UK</li>
+        <li contenteditable="true">From the comfort of home</li>
+      </ul>
+      <a href="#contact" class="btn btn-outline btn-fee" contenteditable="true">Enquire now</a>
+    </div>
+    <div class="fee-card star reveal">
+      <div class="fee-lbl" contenteditable="true">In-person · City</div>
+      <div class="fee-name" contenteditable="true">City Therapy Rooms</div>
+      <div class="fee-price" contenteditable="true">£75</div>
+      <div class="fee-per" contenteditable="true">per 50-minute session · Wednesdays</div>
+      <ul class="fee-list">
+        <li contenteditable="true">Central London location</li>
+        <li contenteditable="true">Calm, private consulting room</li>
+        <li contenteditable="true">Easily accessible by tube</li>
+        <li contenteditable="true">Wednesday availability</li>
+      </ul>
+      <a href="#contact" class="btn btn-pale btn-fee" contenteditable="true">Book a free call</a>
+    </div>
+    <div class="fee-card reveal">
+      <div class="fee-lbl" contenteditable="true">In-person · East</div>
+      <div class="fee-name" contenteditable="true">Therup East, Barkingside</div>
+      <div class="fee-price" contenteditable="true">£75</div>
+      <div class="fee-per" contenteditable="true">per 50-minute session · Fridays</div>
+      <ul class="fee-list">
+        <li contenteditable="true">East London / Barkingside</li>
+        <li contenteditable="true">Friday availability</li>
+        <li contenteditable="true">Calm therapy environment</li>
+        <li contenteditable="true">Low-cost slots available here</li>
+      </ul>
+      <a href="#contact" class="btn btn-outline btn-fee" contenteditable="true">Enquire now</a>
+    </div>
+  </div>
+  <p class="fee-note">Low-cost slots available for artists, students, and those experiencing financial difficulty. <a href="#contact" contenteditable="true">Get in touch to enquire — handled with complete discretion.</a></p>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="reveal">
+    <div class="lbl" contenteditable="true">FAQ</div>
+    <h2 class="h2"><span contenteditable="true">Questions you might</span> <em contenteditable="true">be holding.</em></h2>
+  </div>
+  <div class="faq-layout">
+    <div class="reveal">
+      <p class="body-text" contenteditable="true">It's completely normal to have questions before beginning. Here are the ones that come up most often. If yours isn't here, please reach out — there are no wrong questions.</p>
+      <a href="#contact" class="btn btn-fill" style="display:inline-block;margin-top:1.5rem">Get in touch</a>
+    </div>
+    <div>
+      <div class="faq-item reveal"><div class="faq-q"><span contenteditable="true">What happens in the first session?</span><span class="faq-tog">+</span></div><div class="faq-a" contenteditable="true">The first session is a chance to slow down and get a sense of what's bringing you to therapy. You don't need to prepare anything or tell your whole story at once. We'll explore what you're hoping for, what feels difficult, and how I work. It's also a chance to feel whether the space feels right for you.</div></div>
+      <div class="faq-item reveal"><div class="faq-q"><span contenteditable="true">How long will I need therapy?</span><span class="faq-tog">+</span></div><div class="faq-a" contenteditable="true">There's no fixed timeline. Some people come for a short period to focus on a specific issue; others stay longer to explore deeper patterns. We check in regularly about how the work feels. You're never tied in — therapy always moves at your pace.</div></div>
+      <div class="faq-item reveal"><div class="faq-q"><span contenteditable="true">What if I don't know how to talk about my feelings?</span><span class="faq-tog">+</span></div><div class="faq-a" contenteditable="true">That's completely okay. Many people come to therapy unsure how to put things into words. We move gently, using curiosity, reflection, and sometimes creative or embodied approaches. You don't need to arrive with clarity — that's something we find together.</div></div>
+      <div class="faq-item reveal"><div class="faq-q"><span contenteditable="true">Can therapy help even if I'm not in crisis?</span><span class="faq-tog">+</span></div><div class="faq-a" contenteditable="true">Absolutely. Many people come because something feels off or unfulfilled rather than because of a crisis. Therapy can help you understand yourself more deeply, navigate life changes, and feel more grounded in daily life.</div></div>
+      <div class="faq-item reveal"><div class="faq-q"><span contenteditable="true">Is the free introductory call really no obligation?</span><span class="faq-tog">+</span></div><div class="faq-a" contenteditable="true">Yes, completely. The free 15-minute call gives you a chance to meet Katie, ask questions, and sense whether the space feels right — with absolutely no obligation to continue.</div></div>
+      <div class="faq-item reveal"><div class="faq-q"><span contenteditable="true">Do you offer low-cost therapy?</span><span class="faq-tog">+</span></div><div class="faq-a" contenteditable="true">Yes. Low-cost slots are available for artists, students, and those experiencing financial difficulties. Please get in touch directly — it's always handled with complete discretion and care.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-band">
+  <div class="reveal">
+    <h2><span contenteditable="true">Ready to begin?</span><br><em contenteditable="true">You don't need to have all the words.</em></h2>
+    <p contenteditable="true">A free 15-minute introductory call. No commitment required. Just a conversation between two people.</p>
+    <div class="cta-btns">
+      <a href="#contact" class="btn btn-white" contenteditable="true">Book your free call</a>
+      <a href="tel:02046340151" class="btn btn-pale" contenteditable="true">Call 020 4634 0151</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div>
+    <div class="lbl reveal" contenteditable="true">Get in touch</div>
+    <h2 class="h2 reveal"><span contenteditable="true">Begin your</span> <em contenteditable="true">conversation.</em></h2>
+    <p class="body-text reveal" contenteditable="true">Reaching out is a meaningful step. Send a message below, or book a free 15-minute introductory call — no commitment required. Katie responds within 48 hours.</p>
+    <div class="contact-card reveal">
+      <div class="c-row"><div class="c-key">Phone</div><div class="c-val" contenteditable="true">020 4634 0151</div></div>
+      <div class="c-row"><div class="c-key">Email</div><div class="c-val" contenteditable="true"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="bad2dfd6d6d5faced2dfc9dfd6dcd9d5d6d6dfd9ced3ccdf94d9d594cfd1">[email&#160;protected]</a></div></div>
+      <div class="c-row"><div class="c-key">City</div><div class="c-val" contenteditable="true">City Therapy Rooms · Central London<br>Wednesdays in-person</div></div>
+      <div class="c-row"><div class="c-key">East</div><div class="c-val" contenteditable="true">Therup East · Barkingside<br>Fridays in-person</div></div>
+      <div class="c-row"><div class="c-key">Online</div><div class="c-val" contenteditable="true">Mondays &amp; Fridays · UK-wide</div></div>
+    </div>
+  </div>
+  <div class="reveal">
+    <div class="f-group"><label class="f-label">Your name</label><input type="text" class="f-input" placeholder="How would you like to be addressed?"></div>
+    <div class="f-group"><label class="f-label">Email address</label><input type="email" class="f-input" placeholder="So Katie can respond to you"></div>
+    <div class="f-group"><label class="f-label">What's bringing you here?</label><textarea class="f-input" placeholder="No need for the right words — even a sentence is fine."></textarea></div>
+    <div class="f-group"><label class="f-label">How would you prefer to work?</label>
+      <select class="f-input">
+        <option value="">Select…</option>
+        <option>Online sessions</option>
+        <option>In-person · Central London</option>
+        <option>In-person · Barkingside</option>
+        <option>Not sure yet</option>
+      </select>
+    </div>
+    <button class="btn btn-fill f-submit">Send message</button>
+    <p class="f-note">All enquiries are handled with complete confidentiality. Katie responds within 48 hours.</p>
+  </div>
+</section>
+
+<!-- ORGS -->
+<div class="orgs">
+  <div class="orgs-lbl">Organisations Katie has worked with &amp; verified by</div>
+  <div class="orgs-row">
+    <div class="img-slot-label" style="font-size:0.72rem;color:var(--mist);">Upload your org logos using the section below ↓</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="f-brand">The Self <em>Collective</em></div>
+    <p class="f-tagline" contenteditable="true">A space to meet yourself with curiosity and care. Integrative psychotherapy in Central London and online.</p>
+  </div>
+  <div>
+    <div class="f-col-title">Navigate</div>
+    <ul class="f-links">
+      <li><a href="#about">About Katie</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#fees">Fees &amp; Location</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="f-col-title">Also find Katie at</div>
+    <ul class="f-links">
+      <li><a href="https://www.theselfroom.co.uk" target="_blank">The Self Room</a></li>
+      <li><a href="https://www.psychologytoday.com/gb" target="_blank">Psychology Today</a></li>
+      <li><a href="https://www.bacp.co.uk" target="_blank">BACP Directory</a></li>
+      <li><a href="#" contenteditable="true">Counselling Directory</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="f-bottom">
+  <p class="f-legal" contenteditable="true">© 2025 The Self Collective · Katie Merritt MA PGDip MBACP</p>
+  <div class="f-accred" contenteditable="true">MBACP Accredited · GSRD Informed Practitioner</div>
+</div>
+
+
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  /* Nav */
+  const nav = document.getElementById('mainnav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 50), {passive:true});
+
+  /* Scroll reveal */
+  const ro = new IntersectionObserver((entries) => {
+    entries.forEach((e,i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('on'), i * 70);
+        ro.unobserve(e.target);
+      }
+    });
+  }, {threshold: 0.07});
+  document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+  /* FAQ */
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  /* Panels */
+  function openPanel(id) {
+    document.getElementById('pOverlay').classList.add('active');
+    document.getElementById('panel-' + id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePanel() {
+    document.getElementById('pOverlay').classList.remove('active');
+    document.querySelectorAll('.p-panel').forEach(p => p.classList.remove('open'));
+    document.body.style.overflow = '';
+  }
+
+  /* Image upload — swaps placeholder for real photo */
+  function loadImg(input, slotId) {
+    if (!input.files || !input.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const slot = document.getElementById(slotId);
+      if (!slot) return;
+      slot.style.backgroundImage = 'url(' + e.target.result + ')';
+      slot.style.backgroundSize = 'cover';
+      slot.style.backgroundPosition = 'center';
+      slot.innerHTML = '';
+      slot.style.border = 'none';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+
+  /* Download — saves the current state of the page including any edits */
+  function downloadPage() {
+    /* remove the edit bar from the download */
+    const bar = document.querySelector('.edit-bar');
+    bar.style.display = 'none';
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    bar.style.d
